@@ -1,0 +1,7 @@
+{
+  "ProcessId": 42,
+  "ParentProcessId": 1,
+  "Name": "node.exe",
+  "WorkingSetSize": 2048,
+  "CommandLine": "node app.js --token abc123"
+}

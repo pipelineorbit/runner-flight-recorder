@@ -1,0 +1,76 @@
+name: Runner Flight Recorder
+description: Continuously capture runner diagnostics and upload them after a background step is canceled
+author: wechuli
+branding:
+  icon: activity
+  color: blue
+inputs:
+  collectors:
+    description: Comma-separated collectors (system,cpu,memory,disk,network,processes)
+    required: false
+    default: system,cpu,memory,disk,network,processes
+  interval-seconds:
+    description: Seconds between local diagnostic snapshots (minimum 5)
+    required: false
+    default: "15"
+  artifact-name:
+    description: Artifact name; defaults to runner-flight-recorder-<job or run ID>
+    required: false
+  retention-days:
+    description: Optional artifact retention period in days (1-90)
+    required: false
+  output-directory:
+    description: Optional parent directory for the unique diagnostic session directory
+    required: false
+  webhook-url:
+    description: Optional HTTPS endpoint for incremental recovery delivery
+    required: false
+  webhook-interval-seconds:
+    description: Seconds between webhook delivery attempts (minimum 5)
+    required: false
+    default: "60"
+  webhook-token:
+    description: Optional bearer token for webhook delivery
+    required: false
+  webhook-headers:
+    description: Optional JSON object of additional sensitive webhook headers
+    required: false
+    default: "{}"
+  webhook-timeout-seconds:
+    description: Webhook request timeout in seconds
+    required: false
+    default: "10"
+  webhook-max-retries:
+    description: Maximum retries after the initial webhook request (0-10)
+    required: false
+    default: "3"
+  include-process-command-line:
+    description: Opt in to sanitized process command-line collection
+    required: false
+    default: "false"
+  include-active-connections:
+    description: Opt in to active network connection collection
+    required: false
+    default: "false"
+  fail-on-collector-error:
+    description: Stop monitoring when any collector fails
+    required: false
+    default: "false"
+  fail-on-webhook-error:
+    description: Stop monitoring when webhook delivery fails after retries
+    required: false
+    default: "false"
+  verbose:
+    description: Enable additional sanitized operational logging
+    required: false
+    default: "false"
+outputs:
+  session-id:
+    description: Unique diagnostic session identifier
+  output-directory:
+    description: Local directory used for the diagnostic session
+runs:
+  using: node24
+  main: dist/index.js
+  post: dist/index.js
+  post-if: always()

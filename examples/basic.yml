@@ -1,0 +1,21 @@
+name: Runner diagnostics
+
+on:
+  workflow_dispatch:
+
+jobs:
+  workload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start runner diagnostics
+        id: runner-diagnostics
+        uses: wechuli/runner-flight-recorder@v1
+        background: true
+        with:
+          interval-seconds: 15
+          collectors: system,cpu,memory,disk,network,processes
+      - name: Run workload
+        run: ./run-workload.sh
+      - name: Stop runner diagnostics
+        cancel: runner-diagnostics
