@@ -1,0 +1,50 @@
+{
+  "name": "runner-flight-recorder",
+  "version": "1.0.0",
+  "description": "Continuous, privacy-conscious diagnostics for GitHub Actions runners",
+  "type": "module",
+  "exports": "./dist/index.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "lint": "eslint src test",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "test": "vitest run",
+    "package": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --banner:js=\"import { createRequire as __rfrCreateRequire } from 'node:module'; const require = __rfrCreateRequire(import.meta.url);\" --outfile=dist/index.js",
+    "verify-package": "npm run package && git diff --exit-code -- dist/index.js",
+    "all": "npm run format && npm run lint && npm run build && npm test && npm run verify-package"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wechuli/runner-flight-recorder.git"
+  },
+  "keywords": [
+    "github-actions",
+    "runner",
+    "diagnostics",
+    "observability"
+  ],
+  "author": "wechuli",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/wechuli/runner-flight-recorder/issues"
+  },
+  "homepage": "https://github.com/wechuli/runner-flight-recorder#readme",
+  "dependencies": {
+    "@actions/artifact": "6.2.1",
+    "@actions/core": "3.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.0.1",
+    "esbuild": "0.28.1",
+    "eslint": "10.7.0",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.65.0",
+    "vitest": "4.1.10"
+  }
+}
