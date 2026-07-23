@@ -3,13 +3,22 @@ import { parseConfig } from "./config.js";
 import { createCollectors, safeCollect } from "./collectors/index.js";
 import { workflowIdentity } from "./collectors/system.js";
 import { createShutdownController } from "./lifecycle.js";
-import { SCHEMA_VERSION, type FlightEvent, type Snapshot } from "./schema.js";
+import {
+  SCHEMA_VERSION,
+  type FlightEvent,
+  type Snapshot,
+  type StructuredWarning,
+} from "./schema.js";
 import { SessionStorage } from "./storage/session.js";
 import { WebhookDelivery } from "./webhook/delivery.js";
 
 const STATE_DIRECTORY = "session-directory";
 const STATE_ARTIFACT = "artifact-name";
 const STATE_RETENTION = "retention-days";
+
+export function isCollectorError(item: StructuredWarning): boolean {
+  return item.code === "COLLECTOR_ERROR";
+}
 
 export async function runMain(): Promise<void> {
   const config = parseConfig();
@@ -61,6 +70,7 @@ export async function runMain(): Promise<void> {
         })),
       );
       const errors = results.flatMap(({ result }) => result.warnings ?? []);
+      const collectorErrors = errors.filter(isCollectorError);
       const snapshot: Snapshot = {
         schemaVersion: SCHEMA_VERSION,
         sessionId: session.sessionId,
@@ -80,14 +90,16 @@ export async function runMain(): Promise<void> {
           code: item.code ?? "WARNING",
           message: item.message,
         });
-        core.warning(`${item.collector}: ${item.message}`);
+        if (isCollectorError(item)) {
+          core.warning(`${item.collector}: ${item.message}`);
+        }
       }
       if (config.verbose) {
         core.info(
           `Captured snapshot ${snapshot.sequence} in ${snapshot.durationMs} ms (${errors.length} warning(s))`,
         );
       }
-      if (config.failOnCollectorError && errors.length > 0) {
+      if (config.failOnCollectorError && collectorErrors.length > 0) {
         throw new Error(`Snapshot ${snapshot.sequence} had collector errors`);
       }
       if (webhook?.getFailure()) throw webhook.getFailure();
