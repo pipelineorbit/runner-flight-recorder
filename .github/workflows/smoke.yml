@@ -27,7 +27,7 @@ jobs:
           artifact-name: smoke-${{ matrix.os }}
       - name: Exercise runner resources
         shell: bash
-        run: node -e "const fs=require('fs'); const x=Buffer.alloc(32*1024*1024); fs.writeFileSync('${{ runner.temp }}/rfr-smoke.bin',x); const end=Date.now()+7000; while(Date.now()<end){Math.sqrt(Math.random())}"
+        run: node -e "const fs=require('fs'),path=require('path'); const x=Buffer.alloc(32*1024*1024); fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'rfr-smoke.bin'),x); const end=Date.now()+7000; while(Date.now()<end){Math.sqrt(Math.random())}"
       - name: Stop runner diagnostics
         cancel: runner-diagnostics
 

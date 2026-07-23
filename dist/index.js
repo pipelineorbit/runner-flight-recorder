@@ -55528,8 +55528,7 @@ async function command(executable, args, timeout = 5e3) {
   return stdout;
 }
 async function powershell(script) {
-  const executable = process.platform === "win32" ? "powershell.exe" : "pwsh";
-  return command(executable, [
+  return command("pwsh", [
     "-NoLogo",
     "-NoProfile",
     "-NonInteractive",
@@ -56397,6 +56396,9 @@ var WebhookDelivery = class {
 var STATE_DIRECTORY = "session-directory";
 var STATE_ARTIFACT = "artifact-name";
 var STATE_RETENTION = "retention-days";
+function isCollectorError(item) {
+  return item.code === "COLLECTOR_ERROR";
+}
 async function runMain() {
   const config = parseConfig();
   const session = new SessionStorage(config.outputParent);
@@ -56438,6 +56440,7 @@ async function runMain() {
         }))
       );
       const errors = results.flatMap(({ result }) => result.warnings ?? []);
+      const collectorErrors = errors.filter(isCollectorError);
       const snapshot2 = {
         schemaVersion: SCHEMA_VERSION,
         sessionId: session.sessionId,
@@ -56457,14 +56460,16 @@ async function runMain() {
           code: item.code ?? "WARNING",
           message: item.message
         });
-        warning(`${item.collector}: ${item.message}`);
+        if (isCollectorError(item)) {
+          warning(`${item.collector}: ${item.message}`);
+        }
       }
       if (config.verbose) {
         info(
           `Captured snapshot ${snapshot2.sequence} in ${snapshot2.durationMs} ms (${errors.length} warning(s))`
         );
       }
-      if (config.failOnCollectorError && errors.length > 0) {
+      if (config.failOnCollectorError && collectorErrors.length > 0) {
         throw new Error(`Snapshot ${snapshot2.sequence} had collector errors`);
       }
       if (webhook?.getFailure()) throw webhook.getFailure();

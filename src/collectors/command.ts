@@ -25,8 +25,7 @@ export async function command(
 }
 
 export async function powershell(script: string): Promise<string> {
-  const executable = process.platform === "win32" ? "powershell.exe" : "pwsh";
-  return command(executable, [
+  return command("pwsh", [
     "-NoLogo",
     "-NoProfile",
     "-NonInteractive",
